@@ -1,0 +1,14 @@
+{
+  "name": "daleel-shopping-assistant",
+  "version": "1.0.0",
+  "description": "Daleel (دليل): AI shopping assistant MVP. Zero-dependency Node.js + SQLite + OpenAI function calling.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/search.test.js"
+  }
+}

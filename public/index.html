@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>بديلك — مساعد التسوق الذكي</title>
+  <meta name="description" content="مساعد تسوق شخصي يبحث لك في عدة متاجر ويقارن الخيارات بالريال السعودي.">
+  <link rel="icon" href="/brand-symbol.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="/" aria-label="Badeelk"><span class="logo" aria-hidden="true"></span><span class="brand-name" data-i18n="brand">بديلك</span></a>
+      <div class="top-actions">
+        <span id="modeBadge" class="badge" hidden></span>
+        <button id="newChat" class="btn ghost small" type="button" data-i18n="newChat">محادثة جديدة</button>
+        <button id="langBtn" class="btn ghost small" type="button" aria-label="Language">EN</button>
+      </div>
+    </div>
+    <div id="demoBanner" class="banner" hidden></div>
+  </header>
+
+  <main class="main" id="main">
+    <section id="hero" class="hero">
+      <h1 data-i18n="heroTitle">ماذا تريد أن تشتري اليوم؟</h1>
+      <p class="muted" data-i18n="heroSub">اشرح لي احتياجك بطريقتك، وسأبحث لك في عدة متاجر وأقارن لك الخيارات.</p>
+      <div id="examples" class="chips" role="list"></div>
+    </section>
+    <section id="log" class="log" aria-live="polite" aria-label="Conversation"></section>
+  </main>
+
+  <div id="compareBar" class="compare-bar" hidden>
+    <span id="compareCount"></span>
+    <button id="compareGo" class="btn primary small" type="button" data-i18n="compareNow">قارن المحدد</button>
+    <button id="compareClear" class="btn ghost small" type="button" data-i18n="clear">مسح</button>
+  </div>
+
+  <footer class="composer-wrap">
+    <form id="composer" class="composer" autocomplete="off">
+      <label class="sr" for="input" data-i18n="inputLabel">رسالتك</label>
+      <textarea id="input" rows="1" maxlength="500" data-i18n-ph="placeholder" placeholder="اكتب ما تبحث عنه…" enterkeyhint="send"></textarea>
+      <button id="send" class="btn primary" type="submit" data-i18n="send">إرسال</button>
+    </form>
+    <p class="fine" data-i18n="fine">متاجر ومنتجات وأسعار تجريبية لأغراض العرض فقط. الشراء يتم من المتجر الأصلي.</p>
+  </footer>
+
+  <div id="gate" class="gate" hidden>
+    <form id="gateForm" class="gate-box">
+      <h2 data-i18n="gateTitle">رمز الدخول</h2>
+      <p class="muted" data-i18n="gateText">هذه النسخة التجريبية خاصة. أدخل رمز الدخول الذي أُرسل إليك.</p>
+      <input id="gateInput" type="password" autocomplete="off" aria-label="Access code">
+      <p id="gateErr" class="err" hidden></p>
+      <button class="btn primary" type="submit" data-i18n="enter">دخول</button>
+    </form>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
