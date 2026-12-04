@@ -29,9 +29,10 @@ export const config = {
   port: int('PORT', 3000),
   host: process.env.HOST || '0.0.0.0',
 
-  openaiKey: (process.env.OPENAI_API_KEY || '').trim(),
-  openaiModel: (process.env.OPENAI_MODEL || 'gpt-5.4-mini').trim(),
-  openaiBase: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').trim().replace(/\/+$/, ''),
+    // Groq (مجاني) أو OpenAI. إذا وُجد GROQ_API_KEY تُستخدم إعدادات Groq تلقائيًا.
+  openaiKey: (process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || '').trim(),
+  openaiModel: (process.env.AI_MODEL || process.env.OPENAI_MODEL || (process.env.GROQ_API_KEY ? 'llama-3.3-70b-versatile' : 'gpt-5.4-mini')).trim(),
+  openaiBase: (process.env.AI_BASE_URL || process.env.OPENAI_BASE_URL || (process.env.GROQ_API_KEY ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1')).trim().replace(/\/+$/, ''),
   openaiTimeoutMs: int('OPENAI_TIMEOUT_MS', 30000),
   maxOutputTokens: int('OPENAI_MAX_OUTPUT_TOKENS', 900),
   forceDemo: bool('FORCE_DEMO'),
