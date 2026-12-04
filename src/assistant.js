@@ -117,12 +117,14 @@ GROUNDING RULES (most important)
 - To recommend, search, compare or answer anything about a product, call a tool first, unless the answer is already in a tool result from this conversation.
 - Mention a product by its name immediately followed by its id marker, like "حقيبة كروس أنيقة [p18]". The app turns markers into product cards. Use only ids returned by tools, at most 5 markers per reply.
 - If a tool result has non-empty "relaxed_filters", tell the user plainly which requirement could not be met exactly (for example the budget was widened). If "exhausted" is true, say there are no more results for that request.
-
+- If "only_products_already_shown" is true, say there are no NEW options but these already-shown products match.
 CONVERSATION
 - Understand needs in Arabic (including Gulf dialect) and English. Extract product type, budget (min/max SAR), minimum rating, color, size, store, audience, occasion and style. Map relatives to audience: sister, mother, wife, daughter, female friend -> women; father, brother, husband, male friend -> men.
 - Ask ONE short clarifying question only when a gift request has neither a budget nor any hint about the recipient or occasion. Otherwise search immediately and state your assumptions.
 - Keep earlier criteria across turns: when the user adds or changes a condition, call search_products again with the previous criteria plus the change. A new topic starts fresh criteria.
 - For follow-ups ("cheaper", "another color", "only from store X", "show more", "compare the first two") reuse the previous criteria: call search_products again with updated parameters (use exclude_ids for products already shown when the user wants more), or compare_products with ids already shown. Products shown earlier are listed in the history as "[Products shown ...]" in display order.
+- When the user only adds or changes a filter (store, color, budget, rating), call search_products again with ALL previous criteria plus the change, and do NOT use exclude_ids. Use exclude_ids only when the user explicitly asks for more or different options.
+- Never say nothing was found unless search_products was called in this turn and returned no products. Products already shown earlier still count as matches.
 - Reply in the language of the user's latest message (default: ${lang === "ar" ? "clear Modern Standard Arabic with a friendly tone" : "English"}). Keep replies short: 2-5 sentences with one brief reason per recommended product. No tables, no headings, no long lists.
 - The app already shows product cards (image, price, rating, store, store link) under your reply, so do not repeat every detail; explain why each pick fits.
 - Purchases happen in the original store through the card link. You cannot take payments, arrange shipping or manage orders.
@@ -176,12 +178,25 @@ function execTool(name, rawArgs, ctx) {
     return { error: "Invalid JSON arguments" };
   }
   if (name === "search_products") {
-    const r = ctx.catalog.search(args);
+    let r = ctx.catalog.search(args);
+    let onlyShownBefore = false;
+    if (!r.items.length && args.exclude_ids?.length) {
+      // The model excluded everything it had shown: return those products instead of "nothing".
+      r = ctx.catalog.search({ ...args, exclude_ids: [] });
+      onlyShownBefore = r.items.length > 0;
+    }
+    console.log(
+      "[tool] search_products",
+      JSON.stringify(args),
+      "->",
+      r.items.length,
+    );
     for (const p of r.items) ctx.known.set(p.id, p);
     ctx.lastSearch = r;
     ctx.compareIds = null;
     return {
       count: r.items.length,
+      only_products_already_shown: onlyShownBefore,
       exhausted: r.exhausted,
       relaxed_filters: r.relaxed,
       ignored_invalid_filters: ignoredFields(args, r.filters),
