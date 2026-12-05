@@ -56,6 +56,24 @@ const S = {
 };
 const t = () => I18N[S.lang];
 
+// Keep the conversation when the user opens a store page and comes back (3 hours).
+const CHAT_KEY = 'badeelk_chat_v1';
+function saveChat() {
+  try {
+    const log = S.log.filter((m) => !m.typing && !m.errKey);
+    localStorage.setItem(CHAT_KEY, JSON.stringify({ t: Date.now(), log, state: S.state }));
+  } catch { /* storage unavailable */ }
+}
+function loadChat() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null');
+    if (!raw || !Array.isArray(raw.log) || Date.now() - raw.t > 3 * 3600 * 1000) return;
+    S.log = raw.log;
+    S.state = raw.state || null;
+  } catch { /* ignore */ }
+}
+function clearChat() { try { localStorage.removeItem(CHAT_KEY); } catch { /* ignore */ } }
+
 // ── DOM helpers ────────────────────────────────────────────────────────────
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
@@ -183,6 +201,7 @@ async function compareSelected() {
     const c = await r.json();
     S.log.push({ role: 'assistant', content: S.lang === 'ar' ? 'هذه المقارنة بين المنتجات التي اخترتها:' : 'Here is the comparison of the products you selected:', compare: c, shown: ids });
     S.picks.clear();
+    saveChat();
     render(); scrollDown();
   } catch { pushError('srv'); }
 }
@@ -220,6 +239,7 @@ async function ask(text) {
     S.mode = data.mode;
     S.log = S.log.filter((m) => !m.typing);
     S.log.push({ role: 'assistant', content: data.reply, products: data.products, compare: data.compare, applied: data.applied, relaxed: data.relaxed, suggestions: data.suggestions, notice: data.notice, last: true });
+    saveChat();
     render(); scrollDown();
   } catch { pushError('neterr'); }
   finally { S.busy = false; $('send').disabled = false; $('input').focus({ preventScroll: true }); }
@@ -241,11 +261,12 @@ $('composer').addEventListener('submit', (e) => { e.preventDefault(); ask($('inp
 $('input').addEventListener('input', autosize);
 $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('input').value); } });
 $('langBtn').addEventListener('click', () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); render(); });
-$('newChat').addEventListener('click', () => { S.log = []; S.state = null; S.picks.clear(); render(); window.scrollTo({ top: 0 }); });
+$('newChat').addEventListener('click', () => { S.log = []; S.state = null; S.picks.clear(); clearChat(); render(); window.scrollTo({ top: 0 }); });
 $('compareGo').addEventListener('click', compareSelected);
 $('compareClear').addEventListener('click', () => { S.picks.clear(); document.querySelectorAll('.cmp input').forEach((b) => (b.checked = false)); updateCompareBar(); });
 
 (async function init() {
+  loadChat();
   render();
   try {
     const h = await (await fetch('/api/health')).json();
