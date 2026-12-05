@@ -170,11 +170,11 @@ function productPage(res, id) {
     ['رقم المنتج', `SKU-${String(p.id).padStart(4, '0')}`],
   ].filter(Boolean).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
   const store = catalog.stores().find((s) => s.id === p.store.id);
-  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(p.title_ar)} | ${esc(p.store.name_ar)}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/store.css"></head><body class="store">
-<div class="sim">صفحة محاكاة لمتجر خيالي. في النسخة الفعلية يفتح هذا الرابط صفحة المنتج في المتجر الأصلي. <a href="/">العودة إلى دليل</a></div>
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(p.title_ar)} | ${esc(p.store.name_ar)}</title><link rel="icon" href="/brand-symbol.png" type="image/png"><link rel="stylesheet" href="/store.css"></head><body class="store">
+<div class="sim"><a class="simb" href="/"><img class="simlogo" src="/brand-symbol.png" alt="">بديلك</a><span>صفحة محاكاة لمتجر خيالي. في النسخة الفعلية يفتح هذا الرابط صفحة المنتج في المتجر الأصلي.</span><a class="back" href="/">العودة إلى بديلك</a></div>
 <header class="sbar"><div class="sbar-in"><div class="slogo" aria-hidden="true">${esc(p.store.name_ar.trim()[0])}</div><div><div class="sname">${esc(p.store.name_ar)}</div><div class="stag">${esc(store?.tagline_ar || '')}</div></div><div class="sgrow"></div><div class="sfind" aria-hidden="true">ابحث في المتجر…</div><div class="scart">السلة <b id="cartn">0</b></div></div></header>
 <main class="wrap">
-<nav class="crumb"><a href="/">دليل</a> › ${esc(p.store.name_ar)} › ${esc(L.categories[p.category] || '')}</nav>
+<nav class="crumb"><a href="/">بديلك</a> › ${esc(p.store.name_ar)} › ${esc(L.categories[p.category] || '')}</nav>
 <div class="prod">
 <div class="pimg"><img src="${esc(p.image)}" alt="${esc(p.title_ar)}"></div>
 <div>
@@ -185,7 +185,7 @@ function productPage(res, id) {
 <div class="stock">متوفر في المخزون</div>
 ${colors.length ? `<div class="opt"><h2>اللون</h2><div class="chips">${chips(colors, true)}</div></div>` : ''}
 ${p.sizes.length ? `<div class="opt"><h2>المقاس</h2><div class="chips">${chips(p.sizes, false)}</div></div>` : ''}
-<div class="cta"><button type="button" class="b p" id="add">أضف إلى السلة</button><a class="b" href="/">العودة إلى دليل</a></div>
+<div class="cta"><button type="button" class="b p" id="add">أضف إلى السلة</button><a class="b" href="/">العودة إلى بديلك</a></div>
 <div class="note" id="note">هذه صفحة محاكاة: لا تتم أي عملية شراء هنا. في المتجر الحقيقي يكتمل الدفع والشحن على موقع المتجر نفسه.</div>
 <div class="perks"><div>شحن لجميع المدن</div><div>إرجاع خلال 14 يومًا</div><div>دفع عند الاستلام</div></div>
 </div></div>
