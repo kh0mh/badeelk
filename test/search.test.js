@@ -16,7 +16,7 @@ test('rating filter', () => {
   assert.ok(r.items.length && r.items.every((p) => p.rating >= 4.5 && p.price <= 300));
 });
 test('never invents products: unknown item returns nothing', () => {
-  assert.equal(catalog.search({ query: 'سيارة' }).items.length, 0);
+  assert.equal(catalog.search({ query: 'غواصة' }).items.length, 0);
 });
 test('demo keeps previous criteria across turns', () => {
   let state = null;

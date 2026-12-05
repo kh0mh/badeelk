@@ -35,7 +35,7 @@ const RX = {
 const RECIPIENTS = {
   women: 'اختي اخت امي ماما والدتي زوجتي زوجه صديقتي صاحبتي زميلتي بنتي ابنتي خالتي عمتي جدتي حرمتي mother mom mum sister wife girlfriend women woman ladies lady girl girls نسائي نساء بنات حريمي',
   men: 'ابوي والدي بابا اخوي اخي زوجي صديقي صاحبي زميلي خالي عمي جدي father dad brother husband boyfriend men man boy boys رجالي رجال شباب',
-  kids: 'طفل اطفال طفلي طفلتي ولدي كيدز kid kids child children',
+  kids: 'طفل طفله اطفال طفلي طفلتي ولدي بنوته كيدز kid kids child children',
 };
 const RECIPIENT_MAP = new Map(Object.entries(RECIPIENTS).flatMap(([a, ws]) => ws.split(' ').map((w) => [w, a])));
 
@@ -56,7 +56,7 @@ const STYLE_STARTS = [
   ['luxury', ['فخم', 'فاخر', 'luxur', 'premium']],
 ];
 const ORDINALS = { اول: 0, اولي: 0, ثاني: 1, ثانيه: 1, ثالث: 2, رابع: 3, خامس: 4, سادس: 5, first: 0, '1st': 0, second: 1, '2nd': 1, third: 2, '3rd': 2, fourth: 3, '4th': 3, fifth: 4, sixth: 5, اخير: -1, last: -1 };
-const EXTRA_STOP = new Set('بمناسبه مناسبه للمناسبه يتراوح تتراوح بمبلغ مبلغ هديتي سعوديا سعودي سعوديه ريالا ريالات'.split(' '));
+const EXTRA_STOP = new Set('بعمر عمر عمرها عمره سنه سنوات سنين بمناسبه مناسبه للمناسبه يتراوح تتراوح بمبلغ مبلغ هديتي سعوديا سعودي سعوديه ريالا ريالات'.split(' '));
 
 const isStop1 = (t) => STOPWORDS.has(t) || STOPWORDS.has(stem(t)) || EXTRA_STOP.has(t);
 // Also handles the attached conjunction: وتحب = و + تحب

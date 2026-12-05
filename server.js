@@ -155,14 +155,45 @@ function handleSearch(req, res, url) {
 function productPage(res, id) {
   const p = catalog.get(id);
   if (!p) return send(res, 404, 'Not found', { 'content-type': 'text/plain; charset=utf-8' });
-  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(p.title_ar)} — ${esc(p.store.name_ar)}</title><link rel="stylesheet" href="/styles.css"></head><body class="demo-page"><main class="demo-wrap">
-<p class="demo-banner">صفحة تجريبية: هذا المتجر خيالي، وفي النسخة الفعلية سيفتح هذا الرابط صفحة المنتج في المتجر الأصلي.<br><span dir="ltr">Demo page: this store is fictional. In production this link opens the product page on the original store.</span></p>
-<img class="demo-img" src="${esc(p.image)}" alt="">
-<p class="muted">${esc(p.store.name_ar)} · <span dir="ltr">${esc(p.store.name_en)}</span></p>
-<h1>${esc(p.title_ar)}</h1><h2 dir="ltr" class="muted">${esc(p.title_en)}</h2>
-<p class="price-big">${num(p.price)} ر.س${p.old_price ? ` <s class="muted">${num(p.old_price)}</s>` : ''}</p>
-<p>★ ${p.rating} (${p.reviews})</p><p>${esc(p.desc_ar)}</p><p dir="ltr" class="muted">${esc(p.desc_en)}</p>
-<p><a class="btn" href="/">← العودة إلى المساعد / Back to the assistant</a></p></main></body></html>`;
+  const L = LABELS.ar;
+  const stars = '★'.repeat(Math.round(p.rating)) + '☆'.repeat(5 - Math.round(p.rating));
+  const off = p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+  const chips = (arr, first) => arr.map((v, i) => `<button type="button" class="chip${i === 0 && first ? ' on' : ''}">${esc(v)}</button>`).join('');
+  const colors = p.colors.map((c) => L.colors[c] || c);
+  const spec = [
+    ['المتجر', p.store.name_ar],
+    ['التصنيف', L.categories[p.category] || p.category],
+    ['الفئة', L.audience[p.audience] || p.audience],
+    colors.length ? ['الألوان المتوفرة', colors.join('، ')] : null,
+    p.sizes.length ? ['المقاسات المتوفرة', p.sizes.join('، ')] : null,
+    ['التقييم', `${p.rating} من 5 (${p.reviews} مراجعة)`],
+    ['رقم المنتج', `SKU-${String(p.id).padStart(4, '0')}`],
+  ].filter(Boolean).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  const store = catalog.stores().find((s) => s.id === p.store.id);
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(p.title_ar)} | ${esc(p.store.name_ar)}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/store.css"></head><body class="store">
+<div class="sim">صفحة محاكاة لمتجر خيالي. في النسخة الفعلية يفتح هذا الرابط صفحة المنتج في المتجر الأصلي. <a href="/">العودة إلى دليل</a></div>
+<header class="sbar"><div class="sbar-in"><div class="slogo" aria-hidden="true">${esc(p.store.name_ar.trim()[0])}</div><div><div class="sname">${esc(p.store.name_ar)}</div><div class="stag">${esc(store?.tagline_ar || '')}</div></div><div class="sgrow"></div><div class="sfind" aria-hidden="true">ابحث في المتجر…</div><div class="scart">السلة <b id="cartn">0</b></div></div></header>
+<main class="wrap">
+<nav class="crumb"><a href="/">دليل</a> › ${esc(p.store.name_ar)} › ${esc(L.categories[p.category] || '')}</nav>
+<div class="prod">
+<div class="pimg"><img src="${esc(p.image)}" alt="${esc(p.title_ar)}"></div>
+<div>
+<h1>${esc(p.title_ar)}</h1><div class="en" dir="ltr">${esc(p.title_en)}</div>
+<div class="rate"><span class="stars" aria-hidden="true">${stars}</span><span>${p.rating} (${p.reviews} مراجعة)</span></div>
+<div class="price"><span class="now">${num(p.price)} ر.س</span>${p.old_price ? `<span class="old">${num(p.old_price)} ر.س</span><span class="off">وفّر ${off}%</span>` : ''}</div>
+<div class="vat">الأسعار شاملة ضريبة القيمة المضافة</div>
+<div class="stock">متوفر في المخزون</div>
+${colors.length ? `<div class="opt"><h2>اللون</h2><div class="chips">${chips(colors, true)}</div></div>` : ''}
+${p.sizes.length ? `<div class="opt"><h2>المقاس</h2><div class="chips">${chips(p.sizes, false)}</div></div>` : ''}
+<div class="cta"><button type="button" class="b p" id="add">أضف إلى السلة</button><a class="b" href="/">العودة إلى دليل</a></div>
+<div class="note" id="note">هذه صفحة محاكاة: لا تتم أي عملية شراء هنا. في المتجر الحقيقي يكتمل الدفع والشحن على موقع المتجر نفسه.</div>
+<div class="perks"><div>شحن لجميع المدن</div><div>إرجاع خلال 14 يومًا</div><div>دفع عند الاستلام</div></div>
+</div></div>
+<section class="sec"><h2>وصف المنتج</h2><p>${esc(p.desc_ar)}</p><p dir="ltr" class="en">${esc(p.desc_en)}</p></section>
+<section class="sec"><h2>المواصفات</h2><table class="spec"><tbody>${spec}</tbody></table></section>
+</main>
+<footer class="sfoot">${esc(p.store.name_ar)} · متجر خيالي لأغراض العرض فقط</footer>
+<script src="/store.js"></script></body></html>`;
   send(res, 200, html, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
 }
 
@@ -224,7 +255,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(config.port, config.host, () => {
-  console.log(`Daleel running on http://localhost:${config.port}  (assistant mode: ${aiEnabled() ? `OpenAI ${config.openaiModel}` : 'DEMO — no AI'})`);
+  console.log(`Daleel running on http://localhost:${config.port}  (assistant mode: ${aiEnabled() ? `OpenAI ${config.openaiModel}, fallback: ${config.fallbackModel || 'none'}` : 'DEMO — no AI'})`);
   if (config.accessCode) console.log('Access code protection: ON');
 });
 
