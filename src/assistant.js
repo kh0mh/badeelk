@@ -306,12 +306,26 @@ export async function runOpenAI({ message, history, lang, catalog, state }) {
 
   while (rounds <= config.maxToolRounds) {
     const last = rounds === config.maxToolRounds;
-    const data = await callOpenAI({
+    const payload = {
       ...base,
       messages,
       tools: TOOLS,
       tool_choice: last ? "none" : "auto",
-    });
+    };
+    let data;
+    try {
+      data = await callOpenAI(payload);
+    } catch (err) {
+      // Free-tier limits are per model: on 429, retry once on the fallback model.
+      if (
+        err.status === 429 &&
+        config.fallbackModel &&
+        config.fallbackModel !== payload.model
+      ) {
+        base.model = config.fallbackModel;
+        data = await callOpenAI({ ...payload, model: config.fallbackModel });
+      } else throw err;
+    }
     const msg = data?.choices?.[0]?.message;
     if (!msg) throw new Error("OpenAI returned no message");
     if (!msg.tool_calls?.length) {
